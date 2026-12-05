@@ -1,54 +1,117 @@
-<!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Моя аптечка</title><style>body{font:17px system-ui;margin:20px;max-width:600px}label{display:block;background:#1765df;color:white;padding:16px;border-radius:12px;margin:12px 0;text-align:center}input{display:none}img{max-width:100%}pre{white-space:pre-wrap;overflow-wrap:anywhere}#entry input,#entry textarea,#filter{display:block;box-sizing:border-box;width:100%;padding:12px;margin:10px 0;font:inherit}#choices label{background:none;color:inherit;text-align:left;padding:4px;margin:4px 0}#choices input{display:inline;width:auto;margin-right:8px}button{padding:9px;font:inherit}article small{display:block;color:#475569;margin:8px 0}[hidden]{display:none!important}</style><h1>Моя аптечка</h1><small>Версия 12.2 — Data Matrix и онлайн-поиск</small><label id="liveStart">Сканировать Data Matrix</label><div id="live" hidden style="position:relative;background:#111;border-radius:12px;overflow:hidden"><video id="video" playsinline muted autoplay style="width:100%;display:block"></video><div style="position:absolute;left:20%;top:50%;width:60%;aspect-ratio:1;transform:translateY(-50%);border:3px solid #fff;box-shadow:0 0 0 500px #0005;pointer-events:none"></div></div><button id="liveStop" hidden>Остановить</button><button id="manual" type="button">Добавить вручную</button><label>Загрузить базу GTIN (CSV, один раз)<input id="dbfile" type="file" accept=".csv,text/csv"></label><small id="dbstatus">Проверка базы…</small><p id="status">Отсканируйте Data Matrix на упаковке.</p><pre id="result"></pre><section><h2>Мои лекарства</h2><select id="filter"></select><div id="cards"></div></section><form id="entry" hidden><h2>Карточка препарата</h2><p id="gtin"></p><small id="lookupNotice" role="status" style="display:block;margin:8px 0"></small><input id="name" required placeholder="Название с упаковки"><textarea id="details" placeholder="Основные показания и форма выпуска"></textarea><details id="onlineTest" style="margin:12px 0;padding:12px;border:1px solid #cbd5e1;border-radius:12px"><summary>Онлайн-поиск — тест Tavily</summary><p>Поиск инструкции по названию из карточки. Результаты пока не сохраняются автоматически. Ключ запоминается в этом браузере после первого поиска.</p><input id="tavilyKey" type="password" placeholder="Вставьте API-ключ Tavily" autocomplete="off" autocapitalize="off" spellcheck="false"><button id="tavilySearch" type="button">Найти инструкцию</button> <button id="tavilyForget" type="button">Удалить ключ</button><p id="tavilyStatus" role="status" aria-live="polite"></p><div id="tavilyResults"></div></details><input id="expiry" placeholder="Годен до (ММ.ГГГГ)"><div id="choices"></div><button type="submit">Сохранить</button> <button type="button" id="cancel">Отмена</button></form><img id="preview" hidden><script type="module">
+<!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Моя аптечка</title><style>body{font:17px system-ui;margin:20px;max-width:600px}label{display:block;background:#1765df;color:white;padding:16px;border-radius:12px;margin:12px 0;text-align:center}input{display:none}img{max-width:100%}pre{white-space:pre-wrap;overflow-wrap:anywhere}#entry input,#entry textarea,#filter{display:block;box-sizing:border-box;width:100%;padding:12px;margin:10px 0;font:inherit}#choices label{background:none;color:inherit;text-align:left;padding:4px;margin:4px 0}#choices input{display:inline;width:auto;margin-right:8px}button{padding:9px;font:inherit}article small{display:block;color:#475569;margin:8px 0}[hidden]{display:none!important}</style><h1>Моя аптечка</h1><small>Версия 13 — автоматические показания</small><label id="liveStart">Сканировать Data Matrix</label><div id="live" hidden style="position:relative;background:#111;border-radius:12px;overflow:hidden"><video id="video" playsinline muted autoplay style="width:100%;display:block"></video><div style="position:absolute;left:20%;top:50%;width:60%;aspect-ratio:1;transform:translateY(-50%);border:3px solid #fff;box-shadow:0 0 0 500px #0005;pointer-events:none"></div></div><button id="liveStop" hidden>Остановить</button><button id="manual" type="button">Добавить вручную</button><label>Загрузить базу GTIN (CSV, один раз)<input id="dbfile" type="file" accept=".csv,text/csv"></label><small id="dbstatus">Проверка базы…</small><p id="status">Отсканируйте Data Matrix на упаковке.</p><pre id="result"></pre><section><h2>Мои лекарства</h2><select id="filter"></select><div id="cards"></div></section><form id="entry" hidden><h2>Карточка препарата</h2><p id="gtin"></p><small id="lookupNotice" role="status" style="display:block;margin:8px 0"></small><input id="name" required placeholder="Название с упаковки"><textarea id="details" placeholder="Основные показания и форма выпуска"></textarea><textarea id="indications" placeholder="Показания к применению — из инструкции"></textarea><p id="instructionLink" hidden></p><details id="onlineTest" style="margin:12px 0;padding:12px;border:1px solid #cbd5e1;border-radius:12px"><summary>Настройки онлайн-поиска</summary><p>Источник: Видаль. Один запрос для нового GTIN. Ключ сохраняется в браузере.</p><input id="tavilyKey" type="password" placeholder="Вставьте API-ключ Tavily" autocomplete="off" autocapitalize="off" spellcheck="false"><button id="tavilySearch" type="button">Найти инструкцию</button> <button id="tavilyForget" type="button">Удалить ключ</button><p id="tavilyStatus" role="status" aria-live="polite"></p><div id="tavilyResults"></div></details><p id="onlineNotice" role="status" aria-live="polite"></p><input id="expiry" placeholder="Годен до (ММ.ГГГГ)"><div id="choices"></div><button type="submit">Сохранить</button> <button type="button" id="cancel">Отмена</button></form><img id="preview" hidden><script type="module">
 const $=id=>document.getElementById(id);
-const groups={'Боль и температура':['Обезболивающие','Зубная боль','Головная боль','Жаропонижающие','Противовоспалительные'],'Инфекции':['Антибиотики','Противовирусные','Противогрибковые','Антисептики'],'Пищеварение':['Изжога','Диарея','Запор','Спазмы'],'Другие':['Аллергия','Кашель','Насморк','Кожа','Витамины','Прочее']};
+const groups={'Боль и температура':['Обезболивающие','Зубная боль','Головная боль','Жаропонижающие','Противовоспалительные'],'Инфекции':['Антибиотики','Противовирусные','Противогрибковые','Антисептики'],'Дыхательные пути':['Горло','Стоматология'],'Пищеварение':['Изжога','Диарея','Запор','Спазмы'],'Другие':['Аллергия','Кашель','Насморк','Кожа','Витамины','Прочее']};
 let cards=JSON.parse(localStorage.getItem('aptechka-cards')||'[]'),pending='',editing=-1;
 const gtinOf=raw=>raw.match(/(?:\(01\)|01)(\d{14})/)?.[1]||'';
 const known=raw=>gtinOf(raw)==='04680020236403';
 cards.forEach(c=>{if(!Array.isArray(c.tags))c.tags=known(c.raw)?['Антибиотики']:[]});
 const filter=$('filter');filter.add(new Option('Все лекарства',''));for(const [g,tags] of Object.entries(groups)){filter.add(new Option(g,'group:'+g));for(const t of tags)filter.add(new Option('　'+t,t));const h=document.createElement('strong');h.textContent=g;$('choices').append(h);for(const t of tags){const l=document.createElement('label'),c=document.createElement('input');c.type='checkbox';c.value=t;l.append(c,document.createTextNode(t));$('choices').append(l)}}filter.onchange=render;
 function save(){localStorage.setItem('aptechka-cards',JSON.stringify(cards));render()}
-function render(){const root=$('cards');root.replaceChildren();let n=0;cards.forEach((c,i)=>{const v=filter.value;if(v&&!(v.startsWith('group:')?groups[v.slice(6)].some(t=>c.tags.includes(t)):c.tags.includes(v)))return;n++;const a=document.createElement('article');a.style.cssText='padding:16px;background:#eef3f8;border-radius:12px;margin:12px 0';const h=document.createElement('strong');h.textContent=c.name;const p=document.createElement('p');p.textContent=c.details||'';const t=document.createElement('small');t.textContent=c.tags.join(' · ')||'Без категории';const ex=document.createElement('small');ex.textContent='Годен до: '+(c.expiry||'не указан');const b=document.createElement('button');b.textContent='Удалить';b.onclick=()=>{if(confirm('Удалить карточку?')){cards.splice(i,1);save()}};const ed=document.createElement('button');ed.textContent='Изменить';ed.onclick=()=>openEntry(c.raw,i);a.append(h,p,t,ex,ed,document.createTextNode(' '),b);root.append(a)});if(!n)root.textContent='В этой категории пока нет лекарств'}
-function openEntry(raw,i=-1){pending=raw;editing=i;$('lookupNotice').textContent='';const c=cards[i]||{};$('gtin').textContent='GTIN: '+(gtinOf(raw)||'не определён');$('name').value=c.name||'';$('details').value=c.details||'';$('expiry').value=c.expiry||'';for(const x of $('choices').querySelectorAll('input'))x.checked=(c.tags||[]).includes(x.value);$('entry').hidden=false;$('entry').scrollIntoView({block:'start'});}
-$('cancel').onclick=()=>{$('entry').hidden=true};$('entry').onsubmit=e=>{e.preventDefault();const c={raw:pending,name:$('name').value.trim(),details:$('details').value.trim(),expiry:$('expiry').value.trim(),tags:[...$('choices').querySelectorAll('input:checked')].map(x=>x.value)};if(!c.name)return;if(editing<0)cards.push(c);else cards[editing]=c;$('entry').hidden=true;filter.value='';save();$('status').textContent='Карточка сохранена'};
+function render(){const root=$('cards');root.replaceChildren();let n=0;cards.forEach((c,i)=>{const v=filter.value;if(v&&!(v.startsWith('group:')?groups[v.slice(6)].some(t=>c.tags.includes(t)):c.tags.includes(v)))return;n++;const a=document.createElement('article');a.style.cssText='padding:16px;background:#eef3f8;border-radius:12px;margin:12px 0';const h=document.createElement('strong');h.textContent=c.name;const p=document.createElement('p');p.textContent=c.details||'';const t=document.createElement('small');t.textContent=c.tags.join(' · ')||'Без категории';const ex=document.createElement('small');ex.textContent='Годен до: '+(c.expiry||'не указан');const b=document.createElement('button');b.textContent='Удалить';b.onclick=()=>{if(confirm('Удалить карточку?')){cards.splice(i,1);save()}};const ed=document.createElement('button');ed.textContent='Изменить';ed.onclick=()=>openEntry(c.raw,i);a.append(h,p);if(c.indications){const q=document.createElement('p');q.textContent=c.indications;a.append(q)}if(c.source){try{const url=new URL(c.source);if(url.protocol==='https:'&&['vidal.ru','www.vidal.ru'].includes(url.hostname)){const link=document.createElement('a');link.href=url.href;link.target='_blank';link.rel='noopener noreferrer';link.textContent='Инструкция (Видаль)';a.append(link)}}catch{}}a.append(t,ex,ed,document.createTextNode(' '),b);root.append(a)});if(!n)root.textContent='В этой категории пока нет лекарств'}
+function openEntry(raw,i=-1){pending=raw;editing=i;$('lookupNotice').textContent='';const c=cards[i]||{};$('gtin').textContent='GTIN: '+(gtinOf(raw)||'не определён');$('name').value=c.name||'';$('details').value=c.details||'';$('indications').value=c.indications||'';$('instructionLink').dataset.url=c.source||'';document.dispatchEvent(new Event('aptechka-entry-reset'));$('expiry').value=c.expiry||'';for(const x of $('choices').querySelectorAll('input'))x.checked=(c.tags||[]).includes(x.value);$('entry').hidden=false;$('entry').scrollIntoView({block:'start'});}
+$('cancel').onclick=()=>{$('entry').hidden=true};$('entry').onsubmit=e=>{e.preventDefault();const c={raw:pending,name:$('name').value.trim(),details:$('details').value.trim(),indications:$('indications').value.trim(),source:$('instructionLink').dataset.url||'',expiry:$('expiry').value.trim(),tags:[...$('choices').querySelectorAll('input:checked')].map(x=>x.value)};if(!c.name)return;if(editing<0)cards.push(c);else cards[editing]=c;$('entry').hidden=true;filter.value='';save();$('status').textContent='Карточка сохранена'};
 const dbReady=new Promise((resolve,reject)=>{const r=indexedDB.open('aptechka-gtin',1);r.onupgradeneeded=()=>r.result.createObjectStore('catalog');r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error)});
 async function lookup(key){const db=await dbReady;return new Promise((resolve,reject)=>{const r=db.transaction('catalog').objectStore('catalog').get(key);r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error)})}
 async function dbStatus(){try{const n=await lookup('count');$('dbstatus').textContent=n?'База подключена: '+n+' GTIN':'База не загружена'}catch{$('dbstatus').textContent='Хранилище базы недоступно'}}
 dbStatus();
 $('dbfile').onchange=async e=>{const f=e.target.files[0];if(!f)return;e.target.value='';$('dbstatus').textContent='Импорт базы…';try{const src=await f.text();const rows=new Map();let row=[],field='',quoted=false,header=null;function finish(){if(!header){header=row.map(x=>x.replace(/^\uFEFF/,''));if(!['gtin','prod_desc','prod_sell_name','glf_name','reg_status'].every(x=>header.includes(x)))throw Error('Неверный формат CSV')}else{const get=k=>row[header.indexOf(k)]||'';const key=get('gtin');if(/^\d{14}$/.test(key)){const v={name:get('prod_desc')||get('prod_sell_name'),details:[get('glf_name'),get('reg_status')].filter(Boolean).join(' · '),active:get('reg_status')==='Действующий'};if(v.name&&(!rows.has(key)||(!rows.get(key).active&&v.active)))rows.set(key,v)}}row=[]}for(let i=0;i<src.length;i++){const c=src[i];if(c==='"'){if(quoted&&src[i+1]==='"'){field+='"';i++}else quoted=!quoted}else if(!quoted&&c===','){row.push(field);field=''}else if(!quoted&&(c==='\n'||c==='\r')){if(c==='\r'&&src[i+1]==='\n')i++;row.push(field);field='';finish()}else field+=c}if(field||row.length){row.push(field);finish()}if(!rows.size)throw Error('Нет записей GTIN');const db=await dbReady;await new Promise((resolve,reject)=>{const tx=db.transaction('catalog','readwrite'),st=tx.objectStore('catalog');st.clear();for(const [k,v] of rows)st.put(v,k);st.put(rows.size,'count');tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error);tx.onabort=()=>reject(tx.error)});await dbStatus()}catch(err){$('dbstatus').textContent='Ошибка импорта: '+err.message}};
-async function add(raw){if(cards.some(c=>c.raw===raw)){$('status').textContent='Эта упаковка уже добавлена';return}const key=gtinOf(raw);$('status').textContent='Поиск в базе…';try{const v=key?await lookup(key):null;openEntry(raw);if(v){$('name').value=v.name;$('details').value=v.details;$('lookupNotice').textContent='Препарат найден в локальной базе.';$('status').textContent='Препарат найден. Проверьте срок годности и сохраните.'}else {const count=await lookup('count');$('lookupNotice').textContent=!key?'GTIN не извлечён из Data Matrix.':!count?'База GTIN не загружена в этот браузер.':'GTIN '+key+' отсутствует в базе ('+count+' записей).';$('status').textContent=$('lookupNotice').textContent}}catch{openEntry(raw);$('lookupNotice').textContent='Локальная база недоступна.';$('status').textContent='База недоступна. Заполните вручную.'}}
+async function add(raw){if(cards.some(c=>c.raw===raw)){$('status').textContent='Эта упаковка уже добавлена';return}const key=gtinOf(raw);$('status').textContent='Поиск в базе…';try{const v=key?await lookup(key):null;openEntry(raw);if(v){$('name').value=v.name;$('details').value=v.details;$('lookupNotice').textContent='Препарат найден в локальной базе.';$('status').textContent='Препарат найден. Проверьте срок годности и сохраните.';document.dispatchEvent(new CustomEvent('aptechka-online',{detail:{gtin:key}}))}else {const count=await lookup('count');$('lookupNotice').textContent=!key?'GTIN не извлечён из Data Matrix.':!count?'База GTIN не загружена в этот браузер.':'GTIN '+key+' отсутствует в базе ('+count+' записей).';$('status').textContent=$('lookupNotice').textContent}}catch{openEntry(raw);$('lookupNotice').textContent='Локальная база недоступна.';$('status').textContent='База недоступна. Заполните вручную.'}}
 $('manual').onclick=()=>openEntry('manual:'+Date.now());render();let stream=null,active=false,session=0;const video=$('video');function stopLive(){active=false;session++;if(stream)stream.getTracks().forEach(t=>t.stop());stream=null;video.srcObject=null;$('live').hidden=true;$('liveStop').hidden=true;} $('liveStop').onclick=stopLive;window.addEventListener('pagehide',stopLive);$('liveStart').onclick=async()=>{if(active)return;active=true;const token=++session;try{$('status').textContent='Запуск камеры…';const st=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:{ideal:'environment'},width:{ideal:1920},height:{ideal:1080}}});if(token!==session){st.getTracks().forEach(t=>t.stop());return}stream=st;video.srcObject=stream;$('live').hidden=false;$('liveStop').hidden=false;await video.play();const track=stream.getVideoTracks()[0];try{if(track.getCapabilities?.().focusMode?.includes('continuous'))await track.applyConstraints({advanced:[{focusMode:'continuous'}]})}catch{}const z=await import('https://cdn.jsdelivr.net/npm/zxing-wasm@2.2.0/reader/+esm');z.prepareZXingModule({overrides:{locateFile:p=>'https://cdn.jsdelivr.net/npm/zxing-wasm@2.2.0/dist/reader/'+p}});const canvas=document.createElement('canvas'),ctx=canvas.getContext('2d',{willReadFrequently:true});$('status').textContent='Поместите код в рамку и держите неподвижно';while(active&&token===session){if(video.videoWidth&&video.videoHeight){const w=video.videoWidth,h=video.videoHeight,side=Math.min(w*.6,h),x=(w-side)/2,y=(h-side)/2;canvas.width=Math.round(side);canvas.height=Math.round(side);ctx.drawImage(video,x,y,side,side,0,0,canvas.width,canvas.height);const r=await z.readBarcodes(ctx.getImageData(0,0,canvas.width,canvas.height),{formats:['DataMatrix'],tryHarder:true,tryRotate:true,tryInvert:true,tryDownscale:true});if(token!==session)return;if(r.length){stopLive();$('preview').hidden=true;$('preview').removeAttribute('src');add(r[0].text);return}}await new Promise(r=>setTimeout(r,200))}}catch(e){if(token===session){stopLive();$('status').textContent='Ошибка сканера: '+e.message}}};</script><script>
 (function(){
 'use strict';
-const byId=id=>document.getElementById(id);
-const keyInput=byId('tavilyKey'), search=byId('tavilySearch'), status=byId('tavilyStatus'), root=byId('tavilyResults');
-const domains=['vidal.ru','rlsnet.ru','apteka.ru','grls.rosminzdrav.ru'];
-try{keyInput.value=localStorage.getItem('aptechka-tavily-test-key')||sessionStorage.getItem('aptechka-tavily-test-key')||''}catch(e){}
-byId('tavilyForget').onclick=()=>{keyInput.value='';try{localStorage.removeItem('aptechka-tavily-test-key');sessionStorage.removeItem('aptechka-tavily-test-key')}catch(e){}status.textContent='Ключ удалён из браузера.'};
-search.onclick=async()=>{
-const name=byId('name').value.trim(),key=keyInput.value.trim();
-root.replaceChildren();
-if(!name){status.textContent='Сначала укажите название препарата.';return}
-if(!key){status.textContent='Вставьте API-ключ Tavily.';return}
-try{localStorage.setItem('aptechka-tavily-test-key',key);sessionStorage.removeItem('aptechka-tavily-test-key')}catch(e){}
-const query=name+' инструкция медицинскому применению показания к применению';
-status.textContent='Запрос: '+query+' — поиск…';
-search.disabled=true;
-const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),35000);
-try{
-const response=await fetch('https://api.tavily.com/search',{method:'POST',headers:{'Authorization':'Bearer '+key,'Content-Type':'application/json'},body:JSON.stringify({query:query,search_depth:'basic',max_results:3,include_domains:domains,include_raw_content:true,include_answer:false}),signal:controller.signal});
-if(!response.ok){status.textContent='Tavily: HTTP '+response.status+(response.status===401||response.status===403?' — проверьте ключ.':response.status===429||response.status===432?' — проверьте лимит запросов.':' — запрос не выполнен.');return}
-const data=await response.json(), results=Array.isArray(data.results)?data.results:[];
-status.textContent='HTTP '+response.status+' · Найдено: '+results.length+' · Запрос: '+query;
-for(const item of results){
-const section=document.createElement('article');section.style.cssText='border-top:1px solid #cbd5e1;margin-top:12px;padding-top:12px';
-const title=document.createElement('strong');title.textContent=String(item.title||'Без названия');section.append(title);
-try{const url=new URL(item.url);if(url.protocol==='https:'&&domains.some(d=>url.hostname===d||url.hostname.endsWith('.'+d))){const p=document.createElement('p'),a=document.createElement('a');a.href=url.href;a.target='_blank';a.rel='noopener noreferrer';a.textContent=url.hostname+' — открыть инструкцию';p.append(a);section.append(p)}}catch(e){}
-const snippet=document.createElement('p');snippet.textContent=String(item.content||'Нет краткого текста');section.append(snippet);
-const full=document.createElement('details'),caption=document.createElement('summary'),pre=document.createElement('pre');caption.textContent='Текст источника';pre.textContent=String(item.raw_content||'Полный текст не получен');full.append(caption,pre);section.append(full);root.append(section);
+const $=id=>document.getElementById(id);
+const keyInput=$('tavilyKey'),search=$('tavilySearch'),status=$('tavilyStatus'),notice=$('onlineNotice'),root=$('tavilyResults');
+const keyStore='aptechka-tavily-test-key', cachePrefix='aptechka-instructions-v1:';
+let generation=0,controller=null,currentGTIN='';
+try{keyInput.value=localStorage.getItem(keyStore)||''}catch{}
+function setStatus(s){status.textContent=s;notice.textContent=s}
+function validURL(s){try{const u=new URL(s);return u.protocol==='https:'&&['vidal.ru','www.vidal.ru'].includes(u.hostname)&&/^\/drugs\/[^/]+$/.test(u.pathname)&&!/^\/drugs\/(?:products|atc|firm|company|pharm-group|search)$/.test(u.pathname)?u.href:''}catch{return ''}}
+function showLink(s){const p=$('instructionLink');p.replaceChildren();p.dataset.url=validURL(s);p.hidden=!p.dataset.url;if(!p.hidden){const a=document.createElement('a');a.href=p.dataset.url;a.target='_blank';a.rel='noopener noreferrer';a.textContent='Инструкция — Видаль';p.append(a)}}
+function norm(s){return String(s||'').toLowerCase().replace(/ё/g,'е').replace(/®|™/g,'').replace(/[\u0300-\u036f]/g,'').replace(/[^а-яa-z0-9]+/g,' ').trim()}
+function matches(name,title){
+const n=norm(name),t=norm(title);if(!n||!t)return false;
+const parts=name.split(',').map(p=>norm(p)).filter(Boolean);
+const brand=parts[0];if(!brand)return false;
+if(!t.startsWith(brand+' инструкция')&&!t.startsWith(brand+' описание')&&!t.startsWith(brand+' показания'))return false;
+if(parts.length<2)return false;
+for(const p of parts.slice(1)){
+if(!p)continue;
+const pack=p.match(/^(\d+)\s+(?:таблет(?:ок|ки|ка)|капсул(?:а|ы)?|шт|доз)(?:\s|$)/);
+if(pack){if(!new RegExp('(?:^| )'+pack[1]+'(?: |$)').test(t))return false;continue}
+if(!t.includes(p))return false;
 }
-if(!results.length){root.textContent='Ничего не найдено.'}
-}catch(e){status.textContent=e.name==='AbortError'?'Тайм-аут: 35 секунд.':'Ошибка сети или CORS: '+e.message+' — браузер не смог получить ответ Tavily.'}
-finally{clearTimeout(timer);search.disabled=false}
-};
+return true;
+}
+function section(raw){
+const lines=String(raw||'').replace(/\r/g,'').split('\n').map(l=>l.trim()).filter(Boolean);
+const head=/^(?:#{1,6}\s*)?(?:\*\*)?показания\s+(?:к\s+применению|активных\s+веществ|препарата)(?:\s|$)/i;
+const stop=/^(?:#{1,6}\s+|(?:\*\*)?(?:открыть список кодов|код мкб|режим дозирования|способ применения|противопоказания|побочное действие|побочные действия|особые указания|применение при|взаимодействие|передозировка|условия хранения|срок годности))/i;
+for(let i=0;i<lines.length;i++){
+if(!head.test(lines[i])||/^\s*[-*]\s*\[/.test(lines[i])||lines[i].includes(']('))continue;
+const out=[];let end=false;
+for(let j=i+1;j<lines.length;j++){
+const l=lines[j];if(stop.test(l)||/^\|?\s*[A-ZА-Я]\d{2}(?:\.\d+)?\s*[|\s]/.test(l)){end=true;break}
+let clean=l.replace(/\[([^\]]+)\]\([^)]+\)/g,'$1').replace(/^[*-]\s+/,'').replace(/\*\*/g,'').replace(/\[?Открыть список кодов МКБ.*$/i,'').trim();
+if(clean)out.push(clean);
+if(out.join(' ').length>2200)break;
+}
+const body=out.join('\n').trim();if(end&&body.length>=12&&body.length<=2200&&!/^(?:показания|фармакологическое действие|содержание)/i.test(body))return body;
+}
+return '';
+}
+function classify(indications,raw){
+const s=norm(indications);
+const pharmac=String(raw||'').match(/(?:Фармако[-‑–]терапевтическая группа|Клинико[-‑–]фармакологическая группа)\s*:\s*([^\n]{1,250})/gi)||[];
+const g=norm(pharmac.join(' '));
+const checks=[
+['Горло',/горл|тонзиллит|фарингит|ларингит|гортан/,s],['Стоматология',/стоматит|гингивит|пародонт|десен|полости рта/,s],
+['Обезболивающие',/анальгетик|обезболивающ/,g],['Зубная боль',/зубн\w* бол|зубной бол|зубная бол/,s],['Головная боль',/головн.{0,8}бол|мигрен/,s],['Жаропонижающие',/лихорад|повышенн.{0,12}температур/,s],['Противовоспалительные',/противовоспалительн/,g],
+['Антибиотики',/антибиотик/,g],['Противовирусные',/противовирусн/,g],['Противогрибковые',/противогрибков/,g],['Антисептики',/антисептик/,g],
+['Изжога',/изжог/,s],['Диарея',/диаре|понос/,s],['Запор',/запор/,s],['Спазмы',/спазмолитик/,g],['Аллергия',/противоаллергическ|антигистамин/,g],['Кашель',/кашл|кашел/,s],['Насморк',/ринит|насморк|заложенн.{0,10}нос/,s],['Кожа',/дерматит|экзем|псориаз/,s],['Витамины',/витамин/,g]];
+return checks.filter(([,re,txt])=>re.test(txt)).map(([tag])=>tag);
+}
+function apply(v){
+if(!$('indications').value.trim())$('indications').value=v.indications;
+showLink(v.url);
+for(const x of $('choices').querySelectorAll('input'))if(v.tags.includes(x.value))x.checked=true;
+}
+function reset(){generation++;if(controller)controller.abort();controller=null;currentGTIN='';search.disabled=false;root.replaceChildren();setStatus('');showLink($('instructionLink').dataset.url);$('onlineTest').open=false}
+document.addEventListener('aptechka-entry-reset',reset);
+$('tavilyForget').onclick=()=>{keyInput.value='';try{localStorage.removeItem(keyStore);sessionStorage.removeItem(keyStore)}catch{}setStatus('Ключ удалён из браузера.')};
+async function run(){
+const name=$('name').value.trim(),key=keyInput.value.trim(),gtin=currentGTIN;
+const id=generation;
+root.replaceChildren();
+if(!name){setStatus('Сначала укажите название.');return}
+const cacheKey=gtin?cachePrefix+gtin:'';
+if(cacheKey){try{const v=JSON.parse(localStorage.getItem(cacheKey)||'null');if(v&&v.name===name&&validURL(v.url)&&v.indications&&Array.isArray(v.tags)){apply(v);setStatus('Инструкция из сохранённых данных · 0 кредитов. Проверьте показания и категории.');return}}catch{}}
+if(!key){$('onlineTest').open=true;setStatus('Введите API-ключ Tavily один раз.');return}
+try{localStorage.setItem(keyStore,key)}catch{}
+const query=name+' инструкция показания к применению фармакотерапевтическая группа';
+search.disabled=true;const ctrl=new AbortController();controller=ctrl;
+const timer=setTimeout(()=>ctrl.abort(),35000);
+setStatus('Ищем показания на Видале…');
+const same=()=>id===generation&&!$('entry').hidden&&$('name').value.trim()===name;
+try{
+const response=await fetch('https://api.tavily.com/search',{method:'POST',headers:{Authorization:'Bearer '+key,'Content-Type':'application/json'},body:JSON.stringify({query,search_depth:'basic',max_results:1,include_domains:['vidal.ru'],include_raw_content:true,include_answer:false,include_usage:true,auto_parameters:false}),signal:ctrl.signal});
+if(!same())return;
+if(!response.ok){setStatus('Tavily: HTTP '+response.status+'. Заполните карточку вручную или повторите поиск.');$('onlineTest').open=true;return}
+const data=await response.json();if(!same())return;
+const credits=Number.isFinite(data.usage?.credits)?data.usage.credits:null, cost=credits===null?' · расход API не сообщил':' · Кредитов: '+credits;
+const item=data.results?.[0],url=validURL(item?.url);
+if(!item||!url){setStatus('Инструкция не найдена'+cost);return}
+const a=document.createElement('a');a.href=url;a.target='_blank';a.rel='noopener noreferrer';a.textContent=item.title||'Найденная страница';root.append(a);
+const indications=section(item.raw_content);
+if(!matches(name,item.title)||!indications){
+$('onlineTest').open=true;setStatus((!matches(name,item.title)?'Совпадение препарата не подтверждено.':'Раздел показаний не удалось извлечь.')+' Проверьте ссылку вручную'+cost);return;
+}
+const v={name,indications,url,tags:classify(indications,item.raw_content)};
+apply(v);if(cacheKey){try{localStorage.setItem(cacheKey,JSON.stringify(v))}catch{}}
+setStatus('Показания заполнены'+cost+'. Проверьте соответствие упаковке и категории перед сохранением.');
+}catch(e){if(same())setStatus(e.name==='AbortError'?'Поиск прерван или истекло время ожидания.':'Ошибка сети или API: '+e.message)}
+finally{clearTimeout(timer);if(controller===ctrl){controller=null;search.disabled=false}}
+}
+search.onclick=()=>{if(!search.disabled)run()};
+document.addEventListener('aptechka-online',e=>{currentGTIN=e.detail.gtin;run()});
 })();
 </script></html>
